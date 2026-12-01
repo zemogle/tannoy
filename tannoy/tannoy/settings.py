@@ -14,7 +14,6 @@ import os
 from pathlib import Path
 
 import json
-import os
 import secrets
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -135,25 +134,7 @@ STATIC_URL = 'static/'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Speaker headshots are stored in S3 when USE_S3_HEADSHOTS is on. By default S3
-# is used when DEBUG is off (production) and local MEDIA_ROOT storage when it is on.
-# AWS credentials are read by boto3 from the standard AWS_* environment
-# variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) or an IAM role.
-_use_s3_env = os.environ.get('USE_S3_HEADSHOTS')
-if _use_s3_env is None:
-    USE_S3_HEADSHOTS = not DEBUG
-else:
-    USE_S3_HEADSHOTS = _use_s3_env.lower() in ('1', 'true', 'yes')
-AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', '')
-AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', '') or None
-AWS_S3_FILE_OVERWRITE = False
-AWS_DEFAULT_ACL = None
-
-if USE_S3_HEADSHOTS and not AWS_STORAGE_BUCKET_NAME:
-    from django.core.exceptions import ImproperlyConfigured
-    raise ImproperlyConfigured(
-        'USE_S3_HEADSHOTS is set but AWS_STORAGE_BUCKET_NAME is empty.'
-    )
+# Speaker headshots and talk banners are stored in MEDIA_ROOT.
 
 
 # Email

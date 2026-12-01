@@ -1,6 +1,7 @@
 import datetime
 import json
 import re
+from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -556,32 +557,26 @@ PNG_BYTES = (
 
 
 class HeadshotStorageTests(TestCase):
-    @override_settings(USE_S3_HEADSHOTS=False)
-    def test_uses_local_storage_when_disabled(self):
-        from django.core.files.storage import default_storage
-        from events.storage import _active_backend
-        self.assertIs(_active_backend(), default_storage)
+    def test_headshots_use_local_file_storage_under_media_root(self):
+        from django.conf import settings
+        from django.core.files.storage import FileSystemStorage
+        from events.storage import HeadshotStorage
 
-    @override_settings(USE_S3_HEADSHOTS=True)
-    def test_uses_s3_when_enabled(self):
-        from events.storage import HeadshotS3Storage, _active_backend
-        self.assertIsInstance(_active_backend(), HeadshotS3Storage)
+        storage = HeadshotStorage()
+        self.assertIsInstance(storage, FileSystemStorage)
+        self.assertEqual(str(storage.location), str(settings.MEDIA_ROOT))
 
-    @override_settings(USE_S3_HEADSHOTS=True)
-    def test_saving_headshot_goes_to_s3(self):
-        from events.storage import HeadshotS3Storage
-        with mock.patch.object(HeadshotS3Storage, 'exists', return_value=False), \
-                mock.patch.object(
-                    HeadshotS3Storage, '_save', return_value='speakers/alex.png'
-                ) as s3_save:
+    def test_saving_headshot_writes_to_media_root(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
             speaker = Speaker.objects.create(
                 name='Alex',
                 headshot=SimpleUploadedFile('alex.png', PNG_BYTES, content_type='image/png'),
             )
-        self.assertEqual(s3_save.call_count, 1)
-        self.assertEqual(s3_save.call_args[0][0], 'speakers/alex.png')
-        speaker.refresh_from_db()
-        self.assertEqual(speaker.headshot.name, 'speakers/alex.png')
+            speaker.refresh_from_db()
+            self.assertEqual(speaker.headshot.name, 'speakers/alex.png')
+            self.assertTrue((Path(media) / 'speakers' / 'alex.png').exists())
 
 
 class TalkDurationTests(TestCase):

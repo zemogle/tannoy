@@ -13,11 +13,15 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 import json
 import secrets
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -76,23 +80,24 @@ WSGI_APPLICATION = 'tannoy.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
-DATABASES = {
-   'default': {
-           'ENGINE': 'django.db.backends.postgresql',
-           'NAME': os.environ.get('POSTGRESQL_DB_NAME'),
-           'USER': os.environ.get('POSTGRESQL_DB_USERNAME'),
-           'PASSWORD': os.environ.get('POSTGRESQL_DB_PASSWORD'),
-           'HOST': os.environ.get('POSTGRESQL_DB_HOSTNAME'),
-           'PORT': os.environ.get('POSTGRESQL_DB_PORT'),
+if os.environ.get('LOCAL'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+       'default': {
+               'ENGINE': 'django.db.backends.postgresql',
+               'NAME': os.environ.get('POSTGRESQL_DB_NAME'),
+               'USER': os.environ.get('POSTGRESQL_DB_USERNAME'),
+               'PASSWORD': os.environ.get('POSTGRESQL_DB_PASSWORD'),
+               'HOST': os.environ.get('POSTGRESQL_DB_HOSTNAME'),
+               'PORT': os.environ.get('POSTGRESQL_DB_PORT'),
+        }
+    }
 
 
 # Password validation

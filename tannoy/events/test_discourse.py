@@ -268,3 +268,16 @@ class IngestDiscourseCommandTests(TestCase):
     def test_unknown_event_code_is_rejected(self):
         with self.assertRaises(CommandError):
             self._run('--event-code', 'NOPE')
+
+
+class DiscourseSettingsSourceTests(TestCase):
+    def test_juju_config_names_are_read(self):
+        from unittest import mock
+
+        from .discourse import load_discourse_settings
+
+        env = {'DJANGO_DISCOURSE_URL': 'http://discourse.juju', 'DJANGO_DISCOURSE_API_KEY': 'juju-key'}
+        with mock.patch.dict('os.environ', env, clear=False):
+            values = load_discourse_settings(('DISCOURSE_URL', 'DISCOURSE_API_KEY'))
+        self.assertEqual(values['DISCOURSE_URL'], 'http://discourse.juju')
+        self.assertEqual(values['DISCOURSE_API_KEY'], 'juju-key')

@@ -108,7 +108,9 @@ def load_discourse_settings(names=INBOX_SETTINGS):
     file_values = load_env_file(settings.BASE_DIR / '.env')
     values = {}
     for name in names:
-        values[name] = os.environ.get(name) or file_values.get(name)
+        values[name] = (
+            os.environ.get(f'DJANGO_{name}') or os.environ.get(name) or file_values.get(name)
+        )
     missing = [name for name, value in values.items() if not value]
     if missing:
         raise ValueError(f'Missing settings: {", ".join(missing)}')

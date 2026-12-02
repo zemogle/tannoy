@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models import Q
@@ -527,7 +528,7 @@ class SpeakerProfileTests(TestCase):
         response = self.client.get(reverse('talk-detail', args=[self.talk.id]))
         self.assertContains(response, 'Canonical')
         self.assertContains(response, 'Requests sponsorship')
-        self.assertContains(response, 'src="/media/speakers/alex.png"')
+        self.assertContains(response, f'src="{settings.MEDIA_URL}speakers/alex.png"')
 
     def test_talk_detail_falls_back_to_icon(self):
         self.speaker.headshot = ''

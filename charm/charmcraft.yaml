@@ -1,0 +1,104 @@
+# This file configures Charmcraft.
+# See https://documentation.ubuntu.com/charmcraft/stable/reference/files/charmcraft-yaml-file/ for guidance.
+# For questions or help, visit https://matrix.to/#/#12-factor-charms:ubuntu.com
+
+name: tannoy
+
+type: charm
+
+base: ubuntu@26.04
+charm-user: non-root
+
+# the platforms this charm should be built on and run on.
+# you can check your architecture with `dpkg --print-architecture`
+platforms:
+  amd64:
+  # arm64:
+  # ppc64el:
+  # s390x:
+
+# (Required)
+summary: A very short one-line summary of the Django application.
+
+# (Required)
+description: |
+  A comprehensive overview of your Django application.
+
+extensions:
+  - django-framework
+
+requires:
+  postgresql:
+    interface: postgresql_client
+    optional: false
+
+config:
+  options:
+    discourse-url:
+      type: string
+      default: ""
+      description: Base URL of the Discourse server, e.g. http://discourse-server
+    discourse-api-key:
+      type: string
+      default: ""
+      description: API key used to read and publish topics on Discourse
+    discourse-api-username:
+      type: string
+      default: ""
+      description: Discourse username the API key acts as
+    discourse-category:
+      type: string
+      default: ""
+      description: Discourse category ID or slug that published talks are posted to
+    url-prefix:
+      type: string
+      default: ""
+      description: Path the site is served under, e.g. /tannoy-tannoy (leave empty at the root)
+# Uncomment the integrations used by your application
+# Integrations set to "optional: false" will block the charm
+# until the applications are integrated.
+# requires:
+#   mysql:
+#     interface: mysql_client
+#     optional: false
+#     limit: 1
+#   postgresql:
+#     interface: postgresql_client
+#     optional: false
+#     limit: 1
+#   mongodb:
+#     interface: mongodb_client
+#     optional: false
+#     limit: 1
+#   valkey:
+#     interface: valkey_client
+#     optional: true
+#     limit: 1
+#   s3:
+#     interface: s3
+#     optional: false
+#     limit: 1
+#   saml:
+#     interface: saml
+#     optional: false
+#     limit: 1
+#   rabbitmq:
+#     interface: rabbitmq
+#     optional: false
+#     limit: 1
+#   tracing:
+#     interface: tracing
+#     optional: true
+#     limit: 1
+#   smtp:
+#     interface: smtp
+#     optional: false
+#     limit: 1
+#   openfga:
+#     interface: openfga
+#     optional: false
+#     limit: 1
+#   http-proxy:
+#     interface: http_proxy
+#     optional: true
+#     limit: 1

@@ -1,6 +1,7 @@
 import datetime
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -268,9 +269,9 @@ class TalkTypeColourTests(ProgrammeBuilderTests):
 class FaviconTests(EventPagesTests):
     def test_pages_link_the_ubuntu_favicon(self):
         html = self.client.get(reverse('events')).content.decode()
-        self.assertIn('rel="icon" type="image/x-icon" href="/static/events/img/favicon.ico"', html)
-        self.assertIn('href="/static/events/img/favicon-64.png"', html)
-        self.assertIn('href="/static/events/img/favicon-180.png"', html)
+        self.assertIn(f'rel="icon" type="image/x-icon" href="{settings.STATIC_URL}events/img/favicon.ico"', html)
+        self.assertIn(f'href="{settings.STATIC_URL}events/img/favicon-64.png"', html)
+        self.assertIn(f'href="{settings.STATIC_URL}events/img/favicon-180.png"', html)
 
 
 class ProgrammeKeyTests(ProgrammeBuilderTests):

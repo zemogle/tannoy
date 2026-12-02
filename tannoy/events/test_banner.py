@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -95,7 +96,7 @@ class TalkBannerViewTests(TestCase):
         body = response.json()
         self.assertEqual(body['status'], 'ok')
         self.assertEqual(body['talk_id'], self.talk.pk)
-        self.assertEqual(body['banner_url'], f'/media/banners/talk-{self.talk.pk}.png')
+        self.assertEqual(body['banner_url'], f'{settings.MEDIA_URL}banners/talk-{self.talk.pk}.png')
 
         saved = Path(self.media.name) / 'banners' / f'talk-{self.talk.pk}.png'
         self.assertTrue(saved.exists())

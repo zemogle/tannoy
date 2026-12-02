@@ -1,0 +1,51 @@
+# See https://documentation.ubuntu.com/rockcraft/1/reference/extensions/django-framework
+# For questions or help, visit https://matrix.to/#/#12-factor-charms:ubuntu.com
+
+name: tannoy
+# see https://documentation.ubuntu.com/rockcraft/1/explanation/bases/
+# for more information about bases and using 'bare' bases for chiselled rocks
+base: bare # as an alternative, an ubuntu base can be used
+build-base: ubuntu@26.04 # build-base is required when the base is bare
+version: "0.3" # just for humans. Semantic versioning is recommended
+summary: A summary of your Django application # 79 char long summary
+description: |
+  This is tannoy's description. You have a paragraph or two to tell the
+  most important story about it. Keep it under 100 words though,
+  we live in tweetspace and your description wants to look good in the
+  container registries out there.
+# the platforms this rock should be built on and run on.
+# you can check your architecture with `dpkg --print-architecture`
+platforms:
+  amd64:
+  # arm64:
+  # ppc64el:
+  # s390x:
+
+# to ensure the django-framework extension functions properly, your Django project
+# should have a structure similar to the following with ./tannoy/tannoy/wsgi.py
+# being the WSGI entry point and contain an application object.
+# +-- tannoy
+# |   |-- tannoy
+# |   |   |-- wsgi.py
+# |   |   +-- ...
+# |   |-- manage.py
+# |   |-- migrate.sh
+# |   +-- some_app
+# |       |-- views.py
+# |       +-- ...
+# |-- requirements.txt
+# +-- rockcraft.yaml
+
+extensions:
+  - django-framework
+parts:
+  # Copy the project into the image, leaving out .env (secrets) and the local SQLite database.
+  django-framework.install-app:
+    plugin: dump
+    source: tannoy
+    override-build: |
+      mkdir -p "${CRAFT_PART_INSTALL}/app"
+      cp --archive --link --no-dereference "${CRAFT_PART_BUILD}/." "${CRAFT_PART_INSTALL}/app/"
+    stage:
+      - -app/.env
+      - -app/db.sqlite3

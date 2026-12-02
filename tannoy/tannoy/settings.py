@@ -33,7 +33,15 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', secrets.token_hex(32))
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'false') == 'true'
 
-ALLOWED_HOSTS = json.loads(os.environ.get('DJANGO_ALLOWED_HOSTS', '[]'))
+# The staging site is served at http://10.169.69.86/tannoy-tannoy.
+# Set DJANGO_URL_PREFIX=/tannoy-tannoy in the staging environment, and leave it unset locally.
+STAGING_HOST = '10.169.69.86'
+URL_PREFIX = os.environ.get('DJANGO_URL_PREFIX', '').rstrip('/')
+
+ALLOWED_HOSTS = [*json.loads(os.environ.get('DJANGO_ALLOWED_HOSTS', '[]')), STAGING_HOST]
+CSRF_TRUSTED_ORIGINS = [f'http://{STAGING_HOST}']
+if URL_PREFIX:
+    FORCE_SCRIPT_NAME = URL_PREFIX
 
 # Application definition
 
@@ -49,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -134,9 +143,11 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = f'{URL_PREFIX}/static/'
+# Collected with 'manage.py collectstatic' and served by WhiteNoise.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-MEDIA_URL = 'media/'
+MEDIA_URL = f'{URL_PREFIX}/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Speaker headshots and talk banners are stored in MEDIA_ROOT.

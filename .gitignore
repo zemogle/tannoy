@@ -1,5 +1,16 @@
 .venv/
-*.pyc
 db.sqlite3
 .env
 media/
+staticfiles/
+charm/lib/
+*.charm
+*.rock
+venv/
+build/
+.tox/
+.coverage
+__pycache__/
+*.py[cod]
+.idea
+.vscode/

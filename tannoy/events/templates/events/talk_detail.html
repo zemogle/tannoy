@@ -62,6 +62,11 @@
         <p class="p-notification__message">{% if talk.status == 'pending' or talk.status == 'rejected' %}Requested for{% else %}Scheduled for{% endif %} {{ talk.event.name }}</p>
       </div>
     </div>
+    {% if talk.banner %}
+      <p>
+        <img src="{{ talk.banner.url }}" alt="Speaker banner for {{ talk.title }}" style="max-width: 100%; height: auto;">
+      </p>
+    {% endif %}
     <h2 class="p-heading--5">Speakers</h2>
     {% for speaker in speakers %}
       <div class="p-media-object">

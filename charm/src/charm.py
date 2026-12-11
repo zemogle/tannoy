@@ -4,13 +4,10 @@
 
 """Django Charm entrypoint."""
 
-import logging
 import typing
 
 import ops
 import paas_charm.django
-
-logger = logging.getLogger(__name__)
 
 
 class TannoyCharm(paas_charm.django.Charm):

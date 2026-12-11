@@ -1,0 +1,21 @@
+{% extends "events/base.html" %}
+
+{% block title %}Settings - Tannoy{% endblock %}
+
+{% block content %}
+  <div class="grid-col-6">
+    <h1 class="p-heading--2">Settings</h1>
+    <form method="post" class="p-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="p-form__group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="p-form-help-text">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="p-form-validation__message">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="p-button--positive">Save settings</button>
+    </form>
+  </div>
+{% endblock %}

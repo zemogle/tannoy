@@ -37,8 +37,12 @@ class FakeDiscourse:
         })
         return self.next_id
 
-    def update_topic(self, topic_id, title, raw):
-        self.updated.append({'id': topic_id, 'title': title, 'raw': raw})
+    def update_topic(self, topic_id, title, raw, author_username=None):
+        self.updated.append({'id': topic_id, 'title': title, 'raw': raw, 'author': author_username})
+
+    def upload_image(self, filename, content):
+        self.uploads = getattr(self, 'uploads', []) + [filename]
+        return 'upload://fake-banner.png'
 
 
 class PublishTalkTests(TestCase):
@@ -81,15 +85,12 @@ class PublishTalkTests(TestCase):
         self.talk.publish(client=client, category='ubuntu-summit')
         self.assertEqual(client.created[0]['author'], 'alexm')
 
-    def test_submitter_is_found_among_linked_speakers(self):
-        self.speaker.submitter = False
-        self.speaker.save()
-        self.co_speaker.submitter = True
+    def test_main_speaker_is_the_author(self):
         self.co_speaker.username = 'jamielee'
         self.co_speaker.save()
         client = FakeDiscourse()
         self.talk.publish(client=client, category='ubuntu-summit')
-        self.assertEqual(client.created[0]['author'], 'jamielee')
+        self.assertEqual(client.created[0]['author'], 'alexm')
 
     def test_missing_submitter_username_blocks_publishing(self):
         self.speaker.username = ''
@@ -142,19 +143,38 @@ class PublishTalkTests(TestCase):
         self.talk.refresh_from_db()
         self.assertFalse(self.talk.published)
 
-    def test_published_talk_cannot_be_published_again(self):
+    def test_republishing_updates_the_existing_topic(self):
         self.talk.publish(client=FakeDiscourse(), category='ubuntu-summit')
-        with self.assertRaises(ValidationError):
-            self.talk.publish(client=FakeDiscourse(), category='ubuntu-summit')
+        self.talk.refresh_from_db()
+        client = FakeDiscourse(existing_topics={self.talk.published_topic_id: {'id': self.talk.published_topic_id}})
+        self.talk.publish(client=client, category='ubuntu-summit')
+        self.assertEqual(client.created, [])
+        self.assertEqual(client.updated[0]['id'], self.talk.published_topic_id)
+        self.assertEqual(client.updated[0]['author'], 'alexm')
 
-    def test_body_contains_abstract_and_speakers_as_markdown(self):
+    def test_body_has_abstract_then_main_speaker_bio_only(self):
         body = build_topic_body(self.talk)
 
         self.assertIn('### Abstract\n\nAn abstract about space.', body)
         self.assertIn('### Speaker Bio', body)
         self.assertIn('**Alex Morgan**\n*Canonical*\n\nBuilds things.', body)
-        self.assertIn('**Jamie Lee**\n*Ubuntu*\n\nWrites docs.', body)
-        self.assertLess(body.index('Alex Morgan'), body.index('Jamie Lee'))
+        self.assertNotIn('Jamie Lee', body)
+        self.assertLess(body.index('### Abstract'), body.index('### Speaker Bio'))
+
+    def test_banner_is_the_first_item_when_present(self):
+        banner = '![Speaker banner for Open Source in Space](upload://fake-banner.png)'
+        body = build_topic_body(self.talk, banner)
+        self.assertTrue(body.startswith(banner))
+
+    def test_banner_is_uploaded_and_embedded_when_the_talk_has_one(self):
+        self.talk.banner.name = 'banners/talk-1.png'
+        self.talk.save()
+        client = FakeDiscourse()
+        with mock.patch('django.db.models.fields.files.FieldFile.open', return_value=__import__('io').BytesIO(b'png')):
+            self.talk.publish(client=client, category='ubuntu-summit')
+        self.assertEqual(client.uploads, ['talk-1.png'])
+        self.assertIn('![Speaker banner for Open Source in Space](upload://fake-banner.png)', client.created[0]['raw'])
+        self.assertTrue(client.created[0]['raw'].startswith('![Speaker banner'))
 
     def test_primary_speaker_listed_once(self):
         body = build_topic_body(self.talk)

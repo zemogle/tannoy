@@ -1,5 +1,9 @@
 import datetime
 import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from django.core.files.base import ContentFile
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -9,6 +13,7 @@ from events.discourse import (
     DiscourseClient,
     load_discourse_settings as _load_settings,
     parse_submission,
+    submission_errors,
 )
 from events.models import Event, Speaker, Talk, Unconference
 
@@ -31,11 +36,6 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--event-code',
-            required=True,
-            help='Code of the Event the talks belong to.',
-        )
-        parser.add_argument(
             '--group',
             default='ubuntu-summit-core',
             help='Discourse group whose message inbox is read.',
@@ -47,17 +47,13 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        try:
-            event = Event.objects.get(code=options['event_code'])
-        except Event.DoesNotExist:
-            raise CommandError(f'No event with code {options["event_code"]!r}.')
-
         config = load_discourse_settings()
         client = DiscourseClient(
             config['DISCOURSE_URL'],
             config['DISCOURSE_API_KEY'],
             config['DISCOURSE_API_USERNAME'],
         )
+        self.client = client
 
         topics = [
             topic for topic in client.group_inbox_topics(options['group'])
@@ -74,7 +70,7 @@ class Command(BaseCommand):
                     self.stdout.write(json.dumps(
                         {'topic_id': topic['id'], **parsed}, indent=2,
                     ))
-                self._ingest(topic, post, parsed, event, counts)
+                self._ingest(topic, post, parsed, counts)
             if options['dry_run']:
                 transaction.set_rollback(True)
 
@@ -85,9 +81,16 @@ class Command(BaseCommand):
             f'{counts["unconferences"]} unconference(s).'
         ))
 
-    def _ingest(self, topic, post, parsed, event, counts):
-        if not parsed['speaker']['name']:
-            self.stderr.write(f'Skipping topic {topic["id"]}: no primary speaker name.')
+    def _ingest(self, topic, post, parsed, counts):
+        errors = submission_errors(parsed)
+        if errors:
+            self.stderr.write(f'Skipping topic {topic["id"]}: {"; ".join(errors)}.')
+            return
+        event = Event.objects.filter(code=parsed['talk']['event_code']).first()
+        if event is None:
+            self.stderr.write(
+                f'Skipping topic {topic["id"]}: no event with code {parsed["talk"]["event_code"]!r}.'
+            )
             return
         primary = self._upsert_speaker({**parsed['speaker'], 'submitter': True})
         counts['speakers'] += 1
@@ -134,14 +137,27 @@ class Command(BaseCommand):
             lookup = {'name__iexact': data['name']}
 
         speaker = Speaker.objects.filter(**lookup).first()
-        fields = _without_none(data)
+        fields = _without_none({k: v for k, v in data.items() if k != 'headshot_url'})
         if speaker is None:
-            return Speaker.objects.create(**fields)
-        changed = False
-        for field, value in fields.items():
-            if not getattr(speaker, field):
-                setattr(speaker, field, value)
-                changed = True
-        if changed:
-            speaker.save()
+            speaker = Speaker.objects.create(**fields)
+        else:
+            changed = False
+            for field, value in fields.items():
+                if not getattr(speaker, field):
+                    setattr(speaker, field, value)
+                    changed = True
+            if changed:
+                speaker.save()
+        self._attach_headshot(speaker, data.get('headshot_url'))
         return speaker
+
+    def _attach_headshot(self, speaker, url):
+        if not url or speaker.headshot:
+            return
+        try:
+            content = self.client.download_upload(url)
+        except (OSError, ValueError) as error:
+            self.stderr.write(f'Could not download the headshot for {speaker.name}: {error}')
+            return
+        filename = Path(urlsplit(url).path).name or 'headshot.jpg'
+        speaker.headshot.save(filename, ContentFile(content), save=True)

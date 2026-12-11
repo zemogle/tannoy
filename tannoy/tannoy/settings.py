@@ -46,6 +46,7 @@ if URL_PREFIX:
 # Application definition
 
 INSTALLED_APPS = [
+    'django_ox',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -78,6 +79,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'events.context_processors.theme',
             ],
         },
     },
@@ -150,7 +152,18 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = f'{URL_PREFIX}/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Speaker headshots and talk banners are stored in MEDIA_ROOT.
+# Speaker headshots and talk banners are stored in S3 when the charm's s3 relation
+# provides a bucket (S3_BUCKET), and in MEDIA_ROOT otherwise.
+S3_BUCKET = os.environ.get('S3_BUCKET', '')
+if S3_BUCKET:
+    AWS_STORAGE_BUCKET_NAME = S3_BUCKET
+    AWS_S3_ENDPOINT_URL = os.environ.get('S3_ENDPOINT') or None
+    AWS_S3_REGION_NAME = os.environ.get('S3_REGION') or None
+    AWS_S3_ADDRESSING_STYLE = os.environ.get('S3_ADDRESSING_STYLE') or None
+    AWS_ACCESS_KEY_ID = os.environ.get('S3_ACCESS_KEY')
+    AWS_SECRET_ACCESS_KEY = os.environ.get('S3_SECRET_KEY')
+    AWS_LOCATION = os.environ.get('S3_PATH', '')
+    AWS_S3_FILE_OVERWRITE = False
 
 
 # Email
@@ -160,4 +173,11 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+# Background tasks run in the database through django-ox. Start workers with: manage.py ox_worker
+TASKS = {
+    'default': {
+        'BACKEND': 'django_ox.backend.OxBackend',
+    }
 }

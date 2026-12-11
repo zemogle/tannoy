@@ -3,7 +3,6 @@ import io
 from unittest import mock
 
 from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.test import TestCase
 
 from .discourse import parse_duration, parse_sections, parse_submission
@@ -13,7 +12,7 @@ SUBMISSION_WITH_UNCONFERENCE = """## New Ubuntu Summit CFP Proposal
 
 ### Primary speaker
 * **Email:** edward.gomez@canonical.com
-* **Name:** Edward Gomez
+* **Fullname:** Edward Gomez
 * **Pronouns:** Not provided
 * **Affiliation:** Not provided
 * **Discourse username:** zemogle
@@ -22,6 +21,7 @@ SUBMISSION_WITH_UNCONFERENCE = """## New Ubuntu Summit CFP Proposal
 
 ### Session
 * **Title:** Open Source in Space
+* **Summit code:** 26.10
 * **Session type:** Talk: 25 minutes
 * **Difficulty:** Beginner
 * **Google Slides/BYOD:** https://github.com/zemogle
@@ -42,7 +42,7 @@ Some absract
 ### Co-speaker 1
 * **Included:** No
 * **Email:** Not provided
-* **Name:** Not provided
+* **Fullname:** Not provided
 
 ### Privacy and review
 * **Privacy notice accepted:** Yes
@@ -53,15 +53,16 @@ SUBMISSION_WITH_CO_SPEAKER = """## New Ubuntu Summit CFP Proposal
 
 ### Primary speaker
 * **Email:** edward.gomez@canonical.com
-* **Name:** sdgfhs
+* **Fullname:** sdgfhs
 * **Pronouns:** Not provided
 * **Affiliation:** fdhadsh
-* **Discourse username:** Not provided
+* **Discourse username:** zemogle
 * **Headshot:** Not provided
 * **Bio:** dsfhsadfh
 
 ### Session
 * **Title:** dfghsadfhj
+* **Summit code:** 26.10
 * **Session type:** Talk: 25 minutes
 * **Difficulty:** Not provided
 * **Google Slides/BYOD:** Not provided
@@ -84,10 +85,10 @@ Second paragraph of abstract.
 
 ### Co-speaker 1
 * **Email:** zemogle@gmail.com
-* **Name:** Zemogle
+* **Fullname:** Zemogle
 * **Pronouns:** Not provided
 * **Affiliation:** Not provided
-* **Discourse username:** Not provided
+* **Discourse username:** zemogle-gmail
 * **Headshot:** Not provided
 * **Bio:** Not provided
 * **In-person attendance:** Not provided
@@ -137,6 +138,7 @@ class ParseSubmissionTests(TestCase):
             'duration_minutes': 25,
             'slides': 'https://github.com/zemogle',
             'byod': False,
+            'event_code': '26.10',
         })
 
     def test_unconference_only_when_requested(self):
@@ -182,6 +184,16 @@ class ParseSubmissionTests(TestCase):
         self.assertIsNone(parse_duration(None))
 
 
+def _png():
+    import io as _io
+
+    from PIL import Image
+
+    buffer = _io.BytesIO()
+    Image.new('RGB', (40, 40), (200, 40, 40)).save(buffer, format='PNG')
+    return buffer.getvalue()
+
+
 class IngestDiscourseCommandTests(TestCase):
     def setUp(self):
         self.event = Event.objects.create(
@@ -196,6 +208,7 @@ class IngestDiscourseCommandTests(TestCase):
             'raw': POSTS[topic_id]['raw'],
             'created_at': POSTS[topic_id]['created_at'],
         }
+        client.download_upload.return_value = _png()
         out = io.StringIO()
         with mock.patch(
             'events.management.commands.ingest_discourse.DiscourseClient',
@@ -212,7 +225,7 @@ class IngestDiscourseCommandTests(TestCase):
         return out.getvalue()
 
     def test_ingest_creates_talks_speakers_and_unconference(self):
-        self._run('--event-code', '26.10')
+        self._run()
         talk = Talk.objects.get(discourse_id=9)
         self.assertEqual(talk.title, 'Open Source in Space')
         self.assertEqual(talk.event, self.event)
@@ -235,12 +248,12 @@ class IngestDiscourseCommandTests(TestCase):
         self.assertEqual(Unconference.objects.count(), 1)
 
     def test_non_cfp_topics_are_ignored(self):
-        self._run('--event-code', '26.10')
+        self._run()
         self.assertFalse(Talk.objects.filter(discourse_id=7).exists())
 
     def test_rerun_updates_instead_of_duplicating(self):
-        self._run('--event-code', '26.10')
-        self._run('--event-code', '26.10')
+        self._run()
+        self._run()
         self.assertEqual(Talk.objects.count(), 2)
         self.assertEqual(Speaker.objects.count(), 2)
         self.assertEqual(Unconference.objects.count(), 1)
@@ -250,7 +263,7 @@ class IngestDiscourseCommandTests(TestCase):
             name='Edward Gomez', email='edward.gomez@canonical.com',
             bio='Curated bio', affiliation='',
         )
-        self._run('--event-code', '26.10')
+        self._run()
         existing.refresh_from_db()
         self.assertEqual(existing.name, 'Edward Gomez')
         self.assertEqual(existing.bio, 'Curated bio')
@@ -259,15 +272,43 @@ class IngestDiscourseCommandTests(TestCase):
         self.assertEqual(Talk.objects.get(discourse_id=13).speaker, existing)
 
     def test_dry_run_writes_nothing(self):
-        output = self._run('--event-code', '26.10', '--dry-run')
+        output = self._run('--dry-run')
         self.assertIn('"topic_id": 9', output)
         self.assertEqual(Talk.objects.count(), 0)
         self.assertEqual(Speaker.objects.count(), 0)
         self.assertEqual(Unconference.objects.count(), 0)
 
-    def test_unknown_event_code_is_rejected(self):
-        with self.assertRaises(CommandError):
-            self._run('--event-code', 'NOPE')
+    def test_unknown_summit_code_skips_submission(self):
+        Event.objects.filter(code='26.10').delete()
+        self._run()
+        self.assertEqual(Talk.objects.count(), 0)
+
+
+class SubmissionValidationTests(TestCase):
+    def test_missing_discourse_username_is_reported(self):
+        from .discourse import parse_submission, submission_errors
+
+        raw = SUBMISSION_WITH_UNCONFERENCE.replace(
+            '* **Discourse username:** zemogle', '* **Discourse username:** Not provided', 1,
+        )
+        self.assertEqual(submission_errors(parse_submission(raw)), ['primary speaker has no Discourse username'])
+
+    def test_missing_summit_code_is_reported(self):
+        from .discourse import parse_submission, submission_errors
+
+        raw = SUBMISSION_WITH_UNCONFERENCE.replace('* **Summit code:** 26.10\n', '', 1)
+        self.assertEqual(submission_errors(parse_submission(raw)), ['no Summit code'])
+
+    def test_summit_field_is_accepted_as_the_event_code(self):
+        from .discourse import parse_submission
+
+        raw = SUBMISSION_WITH_UNCONFERENCE.replace('* **Summit code:** 26.10', '* **Summit:** 26.10', 1)
+        self.assertEqual(parse_submission(raw)['talk']['event_code'], '26.10')
+
+    def test_complete_submission_has_no_errors(self):
+        from .discourse import parse_submission, submission_errors
+
+        self.assertEqual(submission_errors(parse_submission(SUBMISSION_WITH_UNCONFERENCE)), [])
 
 
 class DiscourseSettingsSourceTests(TestCase):
@@ -281,3 +322,49 @@ class DiscourseSettingsSourceTests(TestCase):
             values = load_discourse_settings(('DISCOURSE_URL', 'DISCOURSE_API_KEY'))
         self.assertEqual(values['DISCOURSE_URL'], 'http://discourse.juju')
         self.assertEqual(values['DISCOURSE_API_KEY'], 'juju-key')
+
+
+class HeadshotAndCoSpeakerTests(TestCase):
+    def test_co_speaker_with_name_field_is_kept(self):
+        from .discourse import parse_submission
+
+        raw = SUBMISSION_WITH_CO_SPEAKER.replace('* **Fullname:** Zemogle', '* **Name:** Jim Dale', 1)
+        parsed = parse_submission(raw)
+        self.assertEqual([co['name'] for co in parsed['co_speakers']], ['Jim Dale'])
+
+    def test_headshot_url_is_parsed(self):
+        from .discourse import parse_submission
+
+        raw = SUBMISSION_WITH_UNCONFERENCE.replace(
+            '* **Headshot:** Not provided',
+            '* **Headshot:** http://discourse-server//discourse-server/uploads/default/original/1X/abc.jpeg',
+            1,
+        )
+        self.assertIn('/uploads/default/original/1X/abc.jpeg', parse_submission(raw)['speaker']['headshot_url'])
+
+    def test_download_url_is_rebuilt_from_the_base_url(self):
+        from .discourse import DiscourseClient
+
+        client = DiscourseClient('http://discourse-server', 'key', 'zemogle')
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'bytes'
+        with mock.patch('events.discourse.urllib.request.urlopen', return_value=response) as opened:
+            self.assertEqual(
+                client.download_upload('http://discourse-server//discourse-server/uploads/default/original/1X/abc.jpeg'),
+                b'bytes',
+            )
+        requested = opened.call_args[0][0]
+        self.assertEqual(requested.full_url, 'http://discourse-server/uploads/default/original/1X/abc.jpeg')
+
+    def test_short_upload_path_is_prefixed_with_the_discourse_url(self):
+        from .discourse import DiscourseClient
+
+        client = DiscourseClient('https://forum.example.org/', 'key', 'zemogle')
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'bytes'
+        with mock.patch('events.discourse.urllib.request.urlopen', return_value=response) as opened:
+            client.download_upload('/uploads/default/original/1X/abc.jpeg')
+        self.assertEqual(
+            opened.call_args[0][0].full_url,
+            'https://forum.example.org/uploads/default/original/1X/abc.jpeg',
+        )

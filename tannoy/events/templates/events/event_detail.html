@@ -15,6 +15,11 @@
     <p class="p-text--small u-text--muted">
       <a href="{% url 'events' %}">Events</a> / {{ event.name }}
     </p>
+    {% for message in messages %}
+      <div class="{% if message.tags == 'error' %}p-notification--negative{% else %}p-notification--positive{% endif %}">
+        <p class="p-notification__response">{{ message }}</p>
+      </div>
+    {% endfor %}
     <h1 class="p-heading--2">{{ event.name }}</h1>
     <p class="u-text--muted">
       Code {{ event.code }} &middot;
@@ -32,24 +37,35 @@
     <p><a class="p-button" href="{% url 'programme-builder' event.id %}">Build programme</a></p>
 
     <h2 class="p-heading--4">Talks</h2>
-    <table class="submissions-table" aria-label="Talks for {{ event.name }}">
-      <thead>
-        <tr><th>Talk</th><th>Status</th><th>Speakers</th></tr>
-      </thead>
-      <tbody>
-        {% for talk in talks %}
-          <tr>
-            <td><a href="{% url 'talk-detail' talk.id %}"><strong>{{ talk.title }}</strong></a></td>
-            <td>{{ talk.get_status_display }}</td>
-            <td>
-              {% for speaker in talk.all_speakers %}{{ speaker.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-            </td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="3" class="u-text--muted">No talks for this event yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <form method="post" action="{% url 'event-banners' event.id %}">
+      {% csrf_token %}
+      <table class="submissions-table" aria-label="Talks for {{ event.name }}">
+        <thead>
+          <tr><th><span class="u-off-screen">Select</span></th><th>Talk</th><th>Status</th><th>Speakers</th><th>Banner</th></tr>
+        </thead>
+        <tbody>
+          {% for talk in talks %}
+            <tr>
+              <td>
+                <input type="checkbox" name="talk_ids" value="{{ talk.id }}" aria-label="Select {{ talk.title }}"{% if talk.status != 'accepted' %} disabled{% endif %}>
+              </td>
+              <td><a href="{% url 'talk-detail' talk.id %}"><strong>{{ talk.title }}</strong></a></td>
+              <td>{{ talk.get_status_display }}</td>
+              <td>
+                {% for speaker in talk.all_speakers %}{{ speaker.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              </td>
+              <td>{% if talk.banner %}<a href="{{ talk.banner.url }}" target="_blank" rel="noopener">View</a>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="u-text--muted">No talks for this event yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="u-align--right">
+        <button type="submit" class="p-button">Generate speaker banners</button>
+        <button type="submit" class="p-button--positive" formaction="{% url 'event-publish' event.id %}">Publish selected to Discourse</button>
+      </p>
+    </form>
 
     <h2 class="p-heading--4">Programmes</h2>
     {% for programme in programmes %}

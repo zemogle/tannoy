@@ -1,6 +1,10 @@
 import datetime
+import io
+import re
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.core.files.base import ContentFile
 from django.db.models import Q
 from django.utils import timezone
 
@@ -186,6 +190,27 @@ class Talk(models.Model):
             actions.add('publish')
         return actions
 
+    def store_banner(self):
+        """Generate the banner and save it, replacing every earlier banner file for this talk."""
+        buffer = io.BytesIO()
+        self.generate_banner().save(buffer, format='PNG')
+        self._remove_stored_banners()
+        self.banner.save(f'talk-{self.pk}.png', ContentFile(buffer.getvalue()), save=True)
+        return self.banner
+
+    def _remove_stored_banners(self):
+        """Delete the file in the banner field and any leftover talk-<id> banner files."""
+        storage = self.banner.storage
+        if self.banner:
+            self.banner.delete(save=False)
+        if not storage.exists('banners'):
+            return
+        _, filenames = storage.listdir('banners')
+        pattern = re.compile(rf'^talk-{self.pk}(_\w+)?\.png$')
+        for filename in filenames:
+            if pattern.match(filename):
+                storage.delete(f'banners/{filename}')
+
     def generate_banner(self):
         """A 16:9 PIL image: the title above each speaker's headshot, name and affiliation."""
         return render_talk_banner(self)
@@ -199,12 +224,12 @@ class Talk(models.Model):
 
     def publish(self, client=None, category=None):
         """
-        Publish an accepted talk as a topic in the Discourse category, then lock it.
+        Publish an accepted talk as a Discourse topic, and mark it published.
 
-        Creates the topic, or updates it if it already exists on Discourse.
+        A talk that is already published is republished, which updates its topic.
         Returns the Discourse topic ID.
         """
-        if 'publish' not in self.allowed_actions():
+        if self.status != Status.ACCEPTED:
             raise ValidationError(f'A talk with status {self.status!r} cannot be published.')
         if client is None:
             client, category = client_from_settings()
@@ -338,3 +363,21 @@ class ProgrammeItem(models.Model):
     def __str__(self):
         target = self.talk.title if self.talk_id else str(self.brk)
         return f'{self.position}. {target} ({self.programme.name})'
+
+
+class UserProfile(models.Model):
+    class Theme(models.TextChoices):
+        DARK = 'dark', 'Dark'
+        LIGHT = 'light', 'Light'
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='profile',
+    )
+    theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.DARK)
+    discourse_username = models.CharField(max_length=150, blank=True)
+    discourse_token = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        return f'Profile for {self.user}'

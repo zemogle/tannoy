@@ -1,11 +1,9 @@
 import csv
 import datetime
-import io
 import json
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
-from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
@@ -15,7 +13,9 @@ from django.utils.decorators import method_decorator
 from django.views.generic import DetailView
 from django.views.decorators.http import require_POST, require_http_methods
 
-from .models import Break, Event, Programme, ProgrammeItem, Speaker, Status, Talk
+from .forms import UserSettingsForm
+from .tasks import generate_talk_banners, publish_talks
+from .models import Break, Event, Programme, ProgrammeItem, Speaker, Status, Talk, UserProfile
 from .schedule import DAY_START, DAY_TIMEZONE, DEFAULT_TALK_MINUTES
 
 
@@ -340,12 +340,7 @@ def api_talk_banner(request, talk_id):
         return JsonResponse(
             {'status': 'error', 'message': 'Only accepted talks have a banner.'}, status=400,
         )
-    buffer = io.BytesIO()
-    talk.generate_banner().save(buffer, format='PNG')
-    if talk.banner:
-        talk.banner.delete(save=False)
-    talk.banner.save(f'talk-{talk.pk}.png', ContentFile(buffer.getvalue()), save=True)
-    url = talk.banner.url
+    url = talk.store_banner().url
     if not url.startswith(('http://', 'https://', '/')):
         url = f'/{url}'
     return JsonResponse({'status': 'ok', 'talk_id': talk.pk, 'banner_url': url})
@@ -501,3 +496,59 @@ def dashboard(request):
             'capacity_bar': min(capacity, 100),
         })
     return render(request, 'events/dashboard.html', context)
+
+
+@staff_member_required
+def user_settings(request):
+    """Theme and Discourse credentials for the signed-in user."""
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        form = UserSettingsForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Settings saved.')
+            return redirect('user-settings')
+    else:
+        form = UserSettingsForm(instance=profile)
+    return render(request, 'events/user_settings.html', {'section': 'settings', 'form': form})
+
+
+@staff_member_required
+@require_POST
+def generate_event_banners(request, event_id):
+    """Queue speaker banners for the accepted talks ticked on the event page."""
+    event = get_object_or_404(Event, pk=event_id)
+    requested = [int(value) for value in request.POST.getlist('talk_ids') if value.isdigit()]
+    talk_ids = list(
+        event.talks.filter(pk__in=requested, status=Status.ACCEPTED).values_list('pk', flat=True)
+    )
+    if not talk_ids:
+        messages.error(request, 'Tick at least one accepted talk to generate its banner.')
+    else:
+        generate_talk_banners.enqueue(talk_ids=talk_ids)
+        messages.success(
+            request,
+            f'Queued {len(talk_ids)} speaker banner(s). Each one appears on its talk page when ready.',
+        )
+    return redirect('event-detail', event_id=event.pk)
+
+
+@staff_member_required
+@require_POST
+def publish_event_talks(request, event_id):
+    """Queue Discourse publishing for the accepted talks ticked on the event page."""
+    event = get_object_or_404(Event, pk=event_id)
+    requested = [int(value) for value in request.POST.getlist('talk_ids') if value.isdigit()]
+    talk_ids = list(
+        event.talks.filter(pk__in=requested, status=Status.ACCEPTED).values_list('pk', flat=True)
+    )
+    if not talk_ids:
+        messages.error(request, 'Tick at least one accepted talk to publish it to Discourse.')
+    else:
+        publish_talks.enqueue(talk_ids=talk_ids)
+        messages.success(
+            request,
+            f'Queued {len(talk_ids)} talk(s) for publishing to Discourse. '
+            'Talks are marked published when their topic is posted.',
+        )
+    return redirect('event-detail', event_id=event.pk)

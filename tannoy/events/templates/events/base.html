@@ -44,7 +44,7 @@
   </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{{ theme_class }}">
   <div class="l-application" role="presentation">
     <div class="l-navigation-bar">
       <div class="p-panel is-dark">
@@ -80,6 +80,11 @@
                 <li class="p-side-navigation__item">
                   <a class="p-side-navigation__link" href="{% url 'submissions' %}"{% if section == 'submissions' %} aria-current="page"{% endif %}>
                     <span class="p-side-navigation__label">Submissions</span>
+                  </a>
+                </li>
+                <li class="p-side-navigation__item">
+                  <a class="p-side-navigation__link" href="{% url 'user-settings' %}"{% if section == 'settings' %} aria-current="page"{% endif %}>
+                    <span class="p-side-navigation__label">Settings</span>
                   </a>
                 </li>
                 <li class="p-side-navigation__item">

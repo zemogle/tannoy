@@ -6,34 +6,82 @@ name: tannoy
 
 type: charm
 
-base: ubuntu@26.04
+base: ubuntu@24.04
 charm-user: non-root
 
-# the platforms this charm should be built on and run on.
-# you can check your architecture with `dpkg --print-architecture`
 platforms:
   amd64:
-  # arm64:
-  # ppc64el:
-  # s390x:
 
 # (Required)
-summary: A very short one-line summary of the Django application.
+summary: Tannoy - a django app to manage speakers and talks for the Ubuntu Summit
 
 # (Required)
-description: |
-  A comprehensive overview of your Django application.
+description:
+  Tannoy uses django to manage speakers and talks for Ubuntu Summits.
+  The app ingests new proposals for talks, allows the community team
+  to triage them, generate assets for each talk, generate a programme
+  of talks, and upload to the Ubuntu discourse. It uses Django tasks
+  for (potentially) long running processes.
 
-extensions:
-  - django-framework
+assumes:
+  - k8s-api
 
-requires:
-  postgresql:
-    interface: postgresql_client
-    optional: false
+actions:
+  rotate-secret-key:
+    description: >-
+      Rotate the charm-managed fallback secret key. This does not rotate a user-managed
+      secret configured with app-secret-key; users are signed out only when the active
+      fallback key changes.
+  create-superuser:
+    description: Create a new Django superuser account.
+    params:
+      username:
+        type: string
+      email:
+        type: string
+    required:
+      - username
+      - email
 
 config:
   options:
+    django-allowed-hosts:
+      description:
+        A comma-separated list of host/domain names that this Django site
+        can serve. This configuration will set the DJANGO_ALLOWED_HOSTS environment
+        variable with its content being a JSON encoded list.
+      type: string
+    django-debug:
+      description: Whether Django debug mode is enabled.
+      type: boolean
+    app-secret-key:
+      description: >-
+        The secret key used for securely signing the session cookie and
+        for any other security related needs by your Django application. This configuration
+        will set the DJANGO_SECRET_KEY environment variable.
+        This configuration accepts a Juju user secret ID.
+        The secret should contain a single key, "value", which maps to the actual Django secret key.
+        To create the secret, run the following command:
+        `juju add-secret my-app-secret-key value=<secret-string> && juju grant-secret my-app-secret-key tannoy`,
+        and use the outputted secret ID to configure this option.
+      type: secret
+    webserver-keepalive:
+      description:
+        Time in seconds for webserver to wait for requests on a Keep-Alive
+        connection.
+      type: int
+    webserver-threads:
+      description: Run each webserver worker with the specified number of threads.
+      type: int
+    webserver-timeout:
+      description: Time in seconds to kill and restart silent webserver workers.
+      type: int
+    webserver-workers:
+      description: The number of webserver worker processes for handling requests.
+      type: int
+    webserver-worker-class:
+      description: The method of webserver worker processes for handling requests. Can be either 'gevent' or 'sync'.
+      type: string
     discourse-url:
       type: string
       default: ""
@@ -54,51 +102,73 @@ config:
       type: string
       default: ""
       description: Path the site is served under, e.g. /tannoy-tannoy (leave empty at the root)
-# Uncomment the integrations used by your application
-# Integrations set to "optional: false" will block the charm
-# until the applications are integrated.
-# requires:
-#   mysql:
-#     interface: mysql_client
-#     optional: false
-#     limit: 1
-#   postgresql:
-#     interface: postgresql_client
-#     optional: false
-#     limit: 1
-#   mongodb:
-#     interface: mongodb_client
-#     optional: false
-#     limit: 1
-#   valkey:
-#     interface: valkey_client
-#     optional: true
-#     limit: 1
-#   s3:
-#     interface: s3
-#     optional: false
-#     limit: 1
-#   saml:
-#     interface: saml
-#     optional: false
-#     limit: 1
-#   rabbitmq:
-#     interface: rabbitmq
-#     optional: false
-#     limit: 1
-#   tracing:
-#     interface: tracing
-#     optional: true
-#     limit: 1
-#   smtp:
-#     interface: smtp
-#     optional: false
-#     limit: 1
-#   openfga:
-#     interface: openfga
-#     optional: false
-#     limit: 1
-#   http-proxy:
-#     interface: http_proxy
-#     optional: true
-#     limit: 1
+
+containers:
+  app:
+    resource: app-image
+
+peers:
+  peers:
+    interface: peers
+
+provides:
+  grafana-dashboard:
+    interface: grafana_dashboard
+  metrics-endpoint:
+    interface: prometheus_scrape
+
+requires:
+  ingress:
+    interface: ingress
+    limit: 1
+  logging:
+    interface: loki_push_api
+  postgresql:
+    interface: postgresql_client
+    optional: false
+    limit: 1
+  s3:
+    interface: s3
+    optional: false
+    limit: 1
+  tracing:
+    interface: tracing
+    optional: true
+    limit: 1
+  smtp:
+    interface: smtp
+    optional: true
+    limit: 1
+  openfga:
+    interface: openfga
+    optional: true
+    limit: 1
+  oidc:
+    interface: oauth
+    optional: true
+    limit: 1
+  http-proxy:
+    interface: http_proxy
+    optional: true
+    limit: 1
+
+resources:
+  app-image:
+    description: Tannoy Django application image.
+    type: oci-image
+
+parts:
+  charm:
+    source: .
+    plugin: uv
+    build-snaps:
+      - astral-uv
+      - rustup
+    override-build: |-
+      rustup default stable
+      craftctl default
+  config:
+    plugin: dump
+    source: .
+    stage:
+      - paas-config.yaml

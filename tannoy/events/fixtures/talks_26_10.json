@@ -1,0 +1,432 @@
+[
+  {
+    "model": "events.event",
+    "pk": 9001,
+    "fields": {
+      "name": "Ubuntu Summit 26.10",
+      "code": "26.10",
+      "start_date": "2026-11-12",
+      "end_date": "2026-11-13"
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9101,
+    "fields": {
+      "name": "Andros Fenollosa",
+      "bio": "Andros Fenollosa is a Full Stack developer and teacher, currently working in the marine technology sector. He is the creator and maintainer of Django LiveView and Org Social, and the author of “Building SPAs with Django” (Packt). He writes technical books and blog articles about protocols, and speaks about Python and real-time architectures."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9201,
+    "fields": {
+      "title": "Real-Time SPAs, Barely Any JavaScript: HTML over WebSockets",
+      "event": 9001,
+      "speaker": 9101,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "When I want to build a SPA (Single Page Application), I don’t ask for much: one language, one rendering engine, no API and no contracts. And today we can actually do it. The problem was never the side (frontend or backend), it was the wire. Its name is HTML over WebSockets.\nThe idea is old and simple. Instead of shipping JSON and rebuilding the view in the browser, the server renders the HTML and sends it down a persistent WebSocket, and the client just drops it in place. It traces back to Chris McCord’s Phoenix LiveView, born at ElixirConf, and today it lives in almost every language. I will cover what you gain and what you pay: no API, state on the server, real-time and broadcast for free, against the drawbacks nobody mentions. And I will show what it does to a team: when frontend and backend stop being two separate worlds, one person in one language can own a whole feature. As the author and maintainer of Django LiveView, an open-source framework on Django Channels, I will run it live. We will weigh WebSockets against SSE, where the real difference is not the wire but the architecture.\nBy the end, you may not build SPAs the same way again.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9102,
+    "fields": {
+      "name": "Adrian Sieber",
+      "bio": "(@ad-si)\n\nAdrian Sieber is a software engineer and founder based in Frankfurt, Germany,\n\nHe is currently building an AI assistant for engineers with a built-in computational engine\n\nthat turns mathematical and symbolic questions into executable, verifiable answers.\n\nAdrian holds a degree in IT-Systems Engineering from the Hasso Plattner Institute\n\nand has been publishing open-source software for over a decade,\n\nwith a particular fondness for Haskell, Elm, and Rust."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9202,
+    "fields": {
+      "title": "Agentic Coding Without the Slop: 700K Lines in 7 Months",
+      "event": 9001,
+      "speaker": 9102,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Woxi is an open-source interpreter for the Wolfram Language, written in Rust, and written mostly by coding agents.\nIn 7 months we produced 700,000 lines of Rust and implemented more than 3000 Wolfram Language functions, with output that matches the original implementation byte for byte. This talk explains how we did it, and what kept the result from turning into AI slop.\nI will walk through the full toolchain: prompts, coding harnesses, autonomous retry loops, and numerous layers of tests that keep the agents on track. I will show which tools and steps it takes to direct agents across a codebase of this size, including the gotchas and pitfalls we ran into.\nYou will leave with a concrete recipe for agentic development on a large, correctness-critical project, and with a free way to run Wolfram Language code: from the CLI, as a Jupyter kernel, as a Python package, in the browser via WebAssembly, or in a native notebook editor.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9103,
+    "fields": {
+      "name": "Justin Mitchell",
+      "bio": "(@diirge)\n\nJustin Mitchell is a serial entrepreneur, product builder, and open source maintainer with more than 20 years of experience building technology. After taking his first company public at 19 he has founded and led multiple startups, raised millions in venture funding, and built products for companies including Google, Meta, Hilton, and Amazon. Today, he’s one of the core maintainers of CrossPoint and the founder of FreeInk, where he works with a growing community of developers, manufacturers, and book lovers building open source software for e-paper devices."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9203,
+    "fields": {
+      "title": "EPUBs, ESP32s, and Everyone's A Developer Now",
+      "event": 9001,
+      "speaker": 9103,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Everyone’s a developer now. Open source maintainers have to figure out what to do about it. CrossPoint is open source firmware for tiny ESP32 e-readers that grew from nine downloads to more than 300,000 installs and 1,600 forks in just a few months. Most of our community aren’t developers; they’re book lovers who discovered a cheap e-reader on TikTok or Reddit and, with the help of AI, discovered they could make it their own. Today, people buy these devices specifically to run CrossPoint, sometimes installing it before they’ve even tried the manufacturer’s software.\nAI-assisted development is an incredible opportunity for open source, but how do you welcome thousands of new contributors without sacrificing the stability everyone else depends on? We’ll share how strong project leadership and safer, lower-barrier places to experiment have helped CrossPoint welcome non-technical contributors without every idea becoming part of the core firmware. The Atlantic described these little e-readers as fun in a way gadgets haven’t been for a long time. We want to keep them that way: a place where someone who loves books can change the device in their hand and build something thousands of people use. Keeping that kind of place open doesn’t mean never saying no. A maintainer’s job is to figure out where the yes should live.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9104,
+    "fields": {
+      "name": "Rita Neves",
+      "bio": "Rita Neves is a manager on NVIDIA’s Frontier AI Evaluation team, where she focuses on building tooling to make AI model evaluation rigorous, transparent, and reproducible. Prior to joining NVIDIA, Rita completed a PhD in Space Engineering and worked at Microsoft developing AI copilots."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9204,
+    "fields": {
+      "title": "From Open Weights to Reproducible Results: Inside Nvidia's Nemotron",
+      "event": 9001,
+      "speaker": 9104,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Releasing open weights is only one part of the open-source journey. With Nemotron, NVIDIA also shares the data, recipes, and environments used for training and evaluation, giving the community the tools to reproduce results, audit methods, extend models, and contribute what they learn.\nThis session explores the Nemotron models and the open-source tooling behind them, with a focus on NeMo Gym, a library for building environments for training and reproducible evaluation. We’ll walk through the evaluation recipes published with each Nemotron release, showing how to inspect what was measured, rerun evaluations on your own hardware, and challenge the results.\nYou’ll leave with a practical understanding of what “open” means at each stage of model development, how to reproduce Nemotron evaluations, and how to contribute environments back to the community.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9105,
+    "fields": {
+      "name": "Ruben Nijveld",
+      "bio": "(@rnijveld)\n\nRuben has extensive knowledge of Rust, being an early adopter. He has worked on Trifecta Tech Foundation projects such as ntpd-rs and sudo-rs."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9205,
+    "fields": {
+      "title": "Time for a new way to sync time",
+      "event": 9001,
+      "speaker": 9105,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "For over 35 years, time synchronization over the internet has remained mostly the same. Meanwhile the world changed, and NTP has become an outdated and insecure protocol for the modern world. During that same time, time has become more important than ever before, being used by everything from TLS to distributed databases. And devices have become more complicated as well, with many now containing multiple clocks inside them.\nAll of this triggered us to develop a new kind of time synchronization daemon. One that can use multiple protocols, including new ones like NTS and CSPTP, and one that uses multiple clock devices and external sources all at the same time. All in order to synchronize your computer time more securely and with more stability, such that you never have to worry about your clock being wrong.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9106,
+    "fields": {
+      "name": "Clément Grégoire",
+      "bio": "Clément is a software engineer focused on application performance and low-level systems. Their work has ranged from optimizing Microsoft Flight Simulator to embedded audio systems. They are a maintainer of Tracy, and when they’re not making software faster, they enjoy taking things apart to figure out how they work."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9206,
+    "fields": {
+      "title": "Stop Guessing, Start Profiling",
+      "event": 9001,
+      "speaker": 9106,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "This talk explores Tracy’s approach to profiling from the application to the whole system, combining detailed instrumentation with system-wide visibility into threads, processes, scheduling, CPU usage, and more.\nSee how Tracy connects what your application is doing with what the system is doing underneath it, giving you a clearer picture of where time and performance are really going. Don’t speculate: measure!",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9107,
+    "fields": {
+      "name": "Kaye Han",
+      "bio": "Kaye loves to bring emergent ideas from the edges to the masses. By bridging business, design, and technology, he has solved complex problems for brands like Nike, Starbucks, IDEO, and more. As a co-founder of Anytype, he is dedicated to creating tools that foster digital freedom and sovereignty."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9207,
+    "fields": {
+      "title": "Why software should be personal to you",
+      "event": 9001,
+      "speaker": 9107,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "We called it the personal computer, but modern software is anything but personal. Built for the masses, cloud products force people to adapt to their generic tools while retaining ultimate control over them. Nobody should be dependent on tools they don’t truly own.\nWe’ll explore how offline sync, end-to-end encryption, and sandboxed code execution paves the path towards a new kind of application you can trust and depend on.\nWith Any, software is finally personal. Your tools adapt to you and live on your own device, so you own them and control them for good. We’ve built a place for safe, high-speed collaboration between humans and their agents—with everything running safely under your own roof.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9108,
+    "fields": {
+      "name": "Katja Sirazitdinova",
+      "bio": "Katja is a Senior Developer Advocate at NVIDIA, specializing in generative AI and its applications in computer vision, language understanding, agentic systems, and AI-enhanced user experiences. With a strong background in deep learning and AI productization, she bridges the gap between developers and cutting-edge technologies, helping global communities build, optimize, and deploy AI solutions at scale. Prior to this role, she worked as a senior solutions architect and research engineer, contributing to medical imaging and 3D computer vision. Katja holds a Ph.D. in Computer Science, an M.Sc. in Media Informatics, and a Diploma in Business Informatics."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9208,
+    "fields": {
+      "title": "It Takes an Ecosystem: Building AI in the Open",
+      "event": 9001,
+      "speaker": 9108,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "The path from a model experiment to a working AI application runs through many open source projects. What problems do they solve, and how do the pieces fit together?\nThis talk explores the ecosystem behind modern AI: PyTorch and JAX for model development, NeMo for training and customization, and vLLM and SGLang for inference. We’ll look at how Dynamo supports distributed serving and where shared GPU kernel libraries fit into the picture. We’ll explore where each project fits and how the different layers connect, from model development to serving. Attendees will leave with a clearer understanding of the landscape and how its different layers work together.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9109,
+    "fields": {
+      "name": "Benny Fuhry",
+      "bio": "Dr. Benny Fuhry is a Cloud Software Architect at Intel specializing in Confidential Computing and trusted cloud infrastructure. With more than a decade of experience in Confidential Computing, he works with open-source communities, cloud providers, software vendors, and enterprise customers to enable secure and verifiable computing environments. His work focuses on translating Confidential Computing technologies into practical solutions for real-world cloud, AI, and data protection use cases.\nIjlal Loutfi\n\nIjlal Loutfi is the Product Lead for platform Security at Canonical. Her journey into confidential computing began during her PhD studies at the University of Oslo, where she worked on trusted execution environments for commodity end-point devices. She also spent time as a visiting researcher at various labs, including HP Security Labs in Bristol.  After completing her PhD, Ijlal joined the Norwegian Computing Center to focus on privacy-enhancing technologies. Earlier in her career, she worked as a field Consultant with Microsoft, deploying identity management and access control solution to enterprise customers."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9209,
+    "fields": {
+      "title": "Open source is not enough and why you need attestation",
+      "event": 9001,
+      "speaker": 9109,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Open source made software available for inspection. Reproducible builds help establish that a binary corresponds to its source. But when we send sensitive data to a machine, another question remains: what is actually running there, and how can we verify it?\n\nIn this joint session, Intel and Canonical explore transparent computing: extending the ability to inspect software into the ability to verify evidence about the systems executing it. We connect three layers, physical servers, the firmware and operating systems they boot, and the confidential virtual machines that run our applications.\n\nStarting at the bare-metal node, we explain how hardware roots of trust, measured boot and remote attestation let operators evaluate machines before entrusting them with workloads. We then examine how open firmware and more explicit, verifiable boot flows strengthen the connection between software we can inspect and measurements we can check. Along the way, we distinguish the open components available today from the parts of the platform that still require trust in their suppliers.\n\nAt the workload layer, we show how Intel TDX and Ubuntu combine hardware-enforced isolation with attestation, allowing sensitive applications to run on shared infrastructure with reduced trust in the host operator. The goal is to turn this evidence into a practical decision: should this environment receive the credentials or keys needed to access protected data?\n\nWe ground the discussion in an open-source enterprise data analytics proof of concept, using Canonica’s charmed data platform solutions, such as charmed OpenSearch and Charmed Kubeflow on Ubuntu in Intel TDX confidential VMs. Through this deployment, we explore how financial and telecommunications analytics can benefit from confidential computing, and how attestation-based access policies can connect infrastructure verification to control over data.\n\nAttendees will leave with a clear understanding of the open-source building blocks for transparent computing, how they fit together from silicon to application, and how to use their evidence when deciding where sensitive workloads may run.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9110,
+    "fields": {
+      "name": "Philipp Heckel",
+      "bio": "Philipp C. Heckel is a software engineer, open source developer, and the founder and maintainer of ntfy. He is Chief Architect at Slide, where he works on backup and disaster recovery systems. Philipp has spent close to two decades working with Linux, distributed systems, infrastructure, and backups, and enjoys getting his hands dirty with low-level systems problems and writing Go. Originally from Germany and now living in Connecticut with his family, he has been building, operating, and writing about open source software since 2008."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9210,
+    "fields": {
+      "title": "Ntfy: the joys of handling 4 million push notifications per day",
+      "event": 9001,
+      "speaker": 9110,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "ntfy is an open source push notification service that has grown from a small side project into infrastructure used by homelabbers and businesses around the world. Its free public instance, ntfy.sh, has delivered more than one billion messages over the past four years and now handles around four million push notifications every day.\nIn this talk, I’ll share what I’ve learned from running a free service that requires no signup: dealing with abuse, designing effective rate limits, scaling the service as usage grows, and keeping it reliable, all while keeping the project fully open source.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9111,
+    "fields": {
+      "name": "Viktor Toldov",
+      "bio": "(@vtold)\n\nViktor is a Product Manager at Canonical specializing in real-time operating systems (RTOS). He holds a double engineering degree in telecommunications and a PhD in IoT communication protocols. His background spans co-founding an AgTech startup in smart livestock management and Technical Director role in a consulting firm supporting clients across industries on IoT, Cloud and Embedded projects."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9211,
+    "fields": {
+      "title": "Using Workshop for [agentic] embedded development with Zephyr 26.04 LTS",
+      "event": 9001,
+      "speaker": 9111,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "In this session we will discover how to use sandboxed agent ready Workshop dev environment for MCU-grade projects based on Zephyr 26.04 LTS.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9112,
+    "fields": {
+      "name": "Nathaniel McCallum",
+      "bio": "Nathaniel McCallum is a Fellow Software System Design Engineer at AMD, where he focuses on confidential computing, hardware security, attestation, and virtualization technologies. Over more than two decades in software, operating systems, security, and cryptography, he has helped drive the adoption of trusted computing technologies across the cloud and datacenter ecosystem. Outside of work, he enjoys spending time with his wife and five children and exploring topics ranging from artificial intelligence to classical literature."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9212,
+    "fields": {
+      "title": "Pichi: Container Workflows for Portable, Attestable VMs",
+      "event": 9001,
+      "speaker": 9112,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Who controls the first instructions your VM executes? In confidential computing, that question reaches beyond the kernel to firmware, platform definitions, and the launch measurement. Pichi is an open source project exploring how to put that boot contract in the user’s image while giving VM workloads a familiar container-style workflow.\nThis architecture deep dive traces Pichi’s OCI artifacts from layered root filesystems and launch configuration through arma’s image construction to dillo’s virtual machine launch. We’ll unpack the Portable Machine Image (PMI) format: its Portable Executable container, CBOR launch actions, and approach to declaring platform requirements. We’ll then examine the trust boundary between guest and host, why early boot ownership matters for attestation, and the design goals for portability across conventional and confidential VMs. Attendees will learn how the components fit together, which capabilities are implemented today, which remain evolving specifications, and how to experiment with and contribute to Pichi.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9113,
+    "fields": {
+      "name": "Cameron Mcloughlin",
+      "bio": "Cameron started programming as a teenager, and after encountering Rust in 2017, immediately fell in love with it. In his professional career, he’s worked on a variety of technologies, from Rust-Flutter FFI infrastructure, to a zero knowledge proof compiler.\nCameron was initially introduced to Zed by colleagues, using the collaboration features to pair on particularly tricky problems, but came to appreciate the speed and excellent Vim-emulation features as well.\nAs a former competitive rock climber, when he’s not working, you’ll usually find him hanging around a local climbing wall, or in the gym."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9213,
+    "fields": {
+      "title": "Bringing Delta to the Web with GPUI",
+      "event": 9001,
+      "speaker": 9113,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Delta is Zed’s new product, built on DeltaDB, a CRDT-based database that keeps your code, conversations, and agent work in one shared place. That context only helps if everyone can reach it, including PMs, designers, and reviewers who will never install a developer tool.\nSo we brought Delta to the browser by taking GPUI, the GPU-accelerated Rust UI framework behind Zed, somewhere it was never designed to go. We’ll cover how we tackled this challenge and how we kept it fast. Then a live demo.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9114,
+    "fields": {
+      "name": "Jake Fitzgerald",
+      "bio": "Jake is a software and product leader, cofounding Derive Labs after working at WhatsApp and Meta. Most recently he has been building open source tools for agentic hardware design and robotics."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9214,
+    "fields": {
+      "title": "Text to CAD: How I designed a robot with LLMs and open source tools",
+      "event": 9001,
+      "speaker": 9114,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "This talk explores agentic hardware design and how we can use LLMs to do generative CAD, CAM and CAE work. I will do a deep dive on text-to-cad, a library of agentic skills I open sourced that gives agents tools to generate STEP files and 3D mesh files, robot planning and simulations, manufacturability checks for services like 3D printing, sheet metal fabrication and CNC machining, and more. I’ll also take you on the journey of how I used these tools to design and build a functional 6 degree of freedom robot arm, having never built a robot before, and discuss the advantages and challenges of using LLMs in this process.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9115,
+    "fields": {
+      "name": "Oleksandr Chekhovskyi",
+      "bio": "Software engineer from Kyiv, Ukraine. Been doing programming since early childhood. Professional experience includes game development (at Ubisoft), and SaaS web development (at Favro)."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9215,
+    "fields": {
+      "title": "Hax: AI coding agent as a lightweight Unix tool",
+      "event": 9001,
+      "speaker": 9115,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Today, AI coding agents increasingly arrive as platforms: full-screen interfaces, plugin runtimes, agent-specific protocols, and growing dependency trees. hax asks a simpler question: what if an agent behaved like a good Unix program? hax is a MIT-licensed, terminal-native coding agent written in C — a single binary with tiny footprint, that preserves native terminal scrollback, exposes exactly what was sent to the model, and works with local models as readily as hosted providers.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9116,
+    "fields": {
+      "name": "Paul Geoghegan",
+      "bio": "(@paul-geoghegan)\n\nPaul Geoghegan is the Accessibility Engineer for Ubuntu. As a blind engineer, he combines personal lived experience with technical expertise to drive the development of a modern, inclusive Linux desktop. Working across Canonical and the wider open-source community, his work focuses on system-level accessibility, privacy-preserving local AI, and collaborating on native tools like Project Myna to empower users of all abilities."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9216,
+    "fields": {
+      "title": "How Local AI is Transforming Ubuntu Accessibility",
+      "event": 9001,
+      "speaker": 9116,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "AI offers huge potential for assistive technology, but cloud-based models bring serious privacy risks and lack offline reliability. For accessibility tools on a Linux desktop, local, on-device AI is essential.\nIn this talk, Ubuntu Accessibility Engineer Paul Geoghegan shares how Ubuntu is using privacy-first, local AI models to remove everyday barriers for users. The session covers the work behind Project Myna—an ongoing team effort to bring native, offline speech-to-text dictation to the desktop—alongside a broader look at where local AI can practically improve accessibility across Ubuntu.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9117,
+    "fields": {
+      "name": "Peter Pihlmann Pedersen",
+      "bio": "Peter is a postdoctoral researcher at ETH Zurich’s Exoplanets Group, a visiting researcher at the University of Cambridge, and a board member of the Open Air Foundation. His work focuses on modernizing access to ground-based astronomy and near-infrared instrumentation.  Aside from this, he cares deeply about weather sensing and reducing the negative effects of air pollution."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9217,
+    "fields": {
+      "title": "Astra: An open-source observatory control software for exoplanet hunting",
+      "event": 9001,
+      "speaker": 9117,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Robotic and autonomous observatories are critical for modern time-domain and high-cadence astronomical surveys, such as exoplanet transit searches. The operation of these facilities requires complex software coordination to manage hardware, schedule observations, and ensure safety. However, existing survey focused observatory control software are often proprietary and platform-locked.\nHere I present Astra (Automated Survey observaTory Robotised with Alpaca): an open-source, cross-platform Python system for the sustained, fully autonomous operation of astronomical observatories. Astra controls observatory hardware via the ASCOM Alpaca protocol, and executes pre-scheduled observatory actions under continuous safety supervision. Its multi-device actions include autofocus, plate-solve-based pointing correction with a local 300M star catalogue fallback, PID-controlled autoguiding, and satellite tracking.  To conclude the talk, I will detail how we plan to extend Astra to increase educational access to remote robotic observatories and the astronomy observation lifecycle.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9118,
+    "fields": {
+      "name": "Jianfeng Liu",
+      "bio": "Jianfeng Liu is a Software Engineer at CIX Technology, where he focuses on upstream Linux kernel development and open-source software enablement for the company’s Arm-based SoC platforms. His work involves bringing hardware support into the mainline Linux kernel and improving compatibility with mainstream Linux distributions, including Ubuntu. He is also a core developer of the Armbian project, contributing to kernel development, board support, and the broader Arm Linux ecosystem."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9218,
+    "fields": {
+      "title": "Agentic Computing on the CIX Technology P1",
+      "event": 9001,
+      "speaker": 9118,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "As AI shifts toward agentic computing use cases and trends, this session introduces CIX Technology and explores why the P1 platform is a great fit. We will detail the partnership between CIX Technology and Canonical to provide native Ubuntu support on the P1 for developers and enterprises, showcasing its real-world application through a Lenovo AI Center Mini case study. Finally, we will trace our collaborative journey from an initial Concept Image to our future work on the Radxa O6N, demonstrating the vital work being done in open source to power next-generation AI hardware.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9119,
+    "fields": {
+      "name": "Jason Pettit",
+      "bio": "Jason Pettit is Senior Director of Product Management at Qualcomm.  He’s been working with Linux since the late-90’s in various roles.  At Qualcomm he’s led Android, Chrome OS, and Linux programs.\nSrinivas Kandagatla\n\nSrinivas Kandagatla is Senior Staff Engineer at Qualcomm.\nTobias Heider\n\nTobias works as an Ubuntu Engineer for Canonical where he is the lead developer of the Ubuntu Concept project and focuses on improving support for the arm64 architecture in Ubuntu."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9219,
+    "fields": {
+      "title": "Past, Present, and Future of Linux on Qualcomm Snapdragon X2 Platforms",
+      "event": 9001,
+      "speaker": 9119,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "From first silicon bring-up to upstream integration, enabling Linux on Snapdragon X2 has required solving a diverse set of platform, power, graphics, AI, and ecosystem challenges. This talk explores Qualcomm’s journey working alongside the Linux community to improve support for Snapdragon-powered PCs, highlighting key technical breakthroughs, remaining challenges, and our vision for delivering a robust, developer-ready Linux experience on modern Arm systems with Ubuntu.",
+      "duration_minutes": null
+    }
+  },
+  {
+    "model": "events.speaker",
+    "pk": 9120,
+    "fields": {
+      "name": "Jon Seager",
+      "bio": "(@jnsgruk)\n\nJon is VP Engineering, Ubuntu at Canonical, leading the Ubuntu Desktop, Server, Foundations and Debcrafters teams. Prior to this, he spent 4 years leading Canonical’s Charm Engineering department focused on a multi-cloud orchestration engine called Juju, the Operator Framework and a number of teams building operators for the world’s most popular open source software.\nPierre Guillemin\n\nPierre is VP Engineering at Canonical,  where he has spent the last 4 years leading Engineering Excellence: driving the mission-critical initiatives that ensure resilience, security, and quality across Canonical’s portfolio. Driven by a passion for building, he previously served over a decade in executive leadership positions, running and optimizing R&D across both growth and established businesses."
+    }
+  },
+  {
+    "model": "events.talk",
+    "pk": 9220,
+    "fields": {
+      "title": "Opening remarks",
+      "event": 9001,
+      "speaker": 9120,
+      "status": "accepted",
+      "submitted_at": "2026-09-15T00:00:00Z",
+      "abstract": "Welcome to the Ubuntu Summit! Let’s kick off a fantastic event celebrating the innovators, developers, and engineers driving open tech forward. In this opening session, we will explore the technical core of open source and unpack the most exciting engineering updates happening across the Ubuntu ecosystem.",
+      "duration_minutes": null
+    }
+  }
+]
